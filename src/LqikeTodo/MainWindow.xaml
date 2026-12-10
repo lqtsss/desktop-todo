@@ -39,6 +39,7 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                             <TextBlock x:Name="pg" Text="{Binding ProgressText}" Foreground="{StaticResource Brand}"
+                                       Visibility="{Binding ProgVis, Mode=OneWay}"
                                        FontSize="10" Margin="0,2,2,0"/>
                             <Button x:Name="chev" Style="{StaticResource IconBtn}" Content="{Binding Chevron}"
                                     FontSize="9" Padding="4,0" Tag="{Binding Id}" Click="ToggleExpand"/>

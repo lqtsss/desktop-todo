@@ -53,6 +53,8 @@ namespace LqikeTodo
         public double ProgressRatio => ProgressTotal == 0 ? 0 : (double)ProgressDone / ProgressTotal;
 
         public bool HasSubs => Subs.Count > 0;
+        public System.Windows.Visibility ProgVis =>
+            HasSubs ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
         public string SubsCountText => $"{Subs.Count} 子项";
         public bool HasFiles => Files.Count > 0;
         public string FilesCount => Files.Count.ToString();

@@ -20,18 +20,26 @@
 
 ## 运行要求
 
-- Windows 10 / 11
-- [.NET 8 桌面运行时](https://dotnet.microsoft.com/download/dotnet/8.0)（Desktop Runtime）
+- Windows 10 / 11（64 位）
+- 无需安装 .NET 运行时（发布包自包含）
+- 如自行从源码构建为「依赖框架」版本，则需要 [.NET 8 桌面运行时](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 ## 下载与使用
 
-1. 到 [Releases](../../releases) 下载 `YuikeTodo-*-portable.zip`
-2. 解压到任意目录（例如 `D:\待办日程\`）
-3. 双击 `待办日程.exe`
+1. 到 [Releases](../../releases) 下载 `YuikeTodo-v1.0.0.zip`（约 63 MB）
+2. 解压到任意目录（例如 `D:\YuikeTodo\`）
+3. 双击 **`YuikeTodo.exe`** —— 就这样，没有安装步骤
+
+**不需要安装 .NET 运行时**（发布包是自包含单文件，运行时已打包进去），
+不需要联网、不需要注册账号。
 
 数据会在程序旁边的 `data\` 目录里自动生成，**绿色便携**，删目录即卸载。
+换电脑时把整个文件夹拷走即可。
 
-﻿## 数据在哪里
+> 首次运行如果弹出「Windows 已保护你的电脑」（程序未购买代码签名证书），
+> 点「更多信息」→「仍要运行」即可，只需一次。
+
+## 数据在哪里
 
 ```
 <程序目录>\data\

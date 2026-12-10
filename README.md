@@ -1,0 +1,85 @@
+# 待办 · 日程（Yuike Todo）
+
+一个 **0.25 MB** 的 Windows 桌面待办 / 日程小挂件 —— 纯本地、不联网、不要账号，数据就是一个 JSON 文件。
+
+> C# / WPF / .NET 8 · 单进程 · 内存约 150 MB · 支持多屏边缘吸附与自动收起
+
+---
+
+## 特点
+
+- **极小**：程序本体 0.25 MB（5 个文件），不含任何第三方库
+- **纯本地**：不联网、不登录、不收集任何数据，数据全在你自己的电脑上
+- **一个 JSON 就是全部数据**：`data\todos.json`，拷走就等于备份
+- **日历 + 待办 + 日程**：月历三色点（待办 / 日程 / 逾期），左侧待办、右侧日程
+- **子项进度**：任务可拆子项，勾选自动算 `2/3`
+- **回收站**：删除只进回收站，可恢复 / 彻底删除
+- **挂件行为**：无边框、可拖、透明度可调、置顶、**贴边自动吸附**、收成侧边细条
+- **自定义外观**：背景纯色 / 背景图片 + 暗度
+- **给 AI 用**：往 `data\inbox.json` 写请求，程序自动执行（见下）
+
+## 运行要求
+
+- Windows 10 / 11
+- [.NET 8 桌面运行时](https://dotnet.microsoft.com/download/dotnet/8.0)（Desktop Runtime）
+
+## 下载与使用
+
+1. 到 [Releases](../../releases) 下载 `YuikeTodo-*-portable.zip`
+2. 解压到任意目录（例如 `D:\待办日程\`）
+3. 双击 `待办日程.exe`
+
+数据会在程序旁边的 `data\` 目录里自动生成，**绿色便携**，删目录即卸载。
+
+## 数据在哪里
+
+```
+<程序目录>\data\
+├─ todos.json        任务数据（唯一重要的文件，记得备份）
+├─ ui.json           窗口位置 / 透明度 / 背景设置
+├─ inbox.json        给 AI 用的投递箱
+└─ *.log             日志
+```
+
+## 给 AI 的接口（投递箱）
+
+不需要端口、不需要 token，**往 `data\inbox.json` 写一个数组**即可：
+
+```json
+[
+  { "op": "add", "title": "线性代数作业", "due": "2026-12-16 12:00",
+    "subs": ["写 1-5 题", "拍照", "交到学习通"] },
+  { "op": "done", "match": "城市地理学第三次作业" },
+  { "op": "del",  "match": "无人机" }
+]
+```
+
+支持的 `op`：`add` / `done` / `update` / `del`（删除只进回收站）。
+执行结果写在 `data\inbox.result.json`，字段说明见 `data\inbox.schema.json`。
+
+## 从源码构建
+
+```powershell
+dotnet build -c Release .\src\YuikeTodo\YuikeTodo.csproj
+dotnet publish -c Release -r win-x64 --self-contained false -o out `
+  .\src\YuikeTodo\YuikeTodo.csproj
+```
+
+自包含单文件（不要求用户装 .NET，约 68 MB）：
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=true -o out-selfcontained `
+  .\src\YuikeTodo\YuikeTodo.csproj
+```
+
+## 说明 / 限制
+
+- 未做代码签名，首次运行 Windows 可能提示「未知发布者」
+- 只支持 Windows（WPF 限制）
+- 界面无国际化，仅中文
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。

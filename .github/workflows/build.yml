@@ -1,0 +1,62 @@
+name: build
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore src/YuikeTodo/YuikeTodo.csproj
+
+      - name: Publish (framework-dependent)
+        run: >
+          dotnet publish src/YuikeTodo/YuikeTodo.csproj
+          -c Release -r win-x64 --self-contained false
+          -p:DebugType=None -o out
+
+      - name: Zip portable
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}"
+          if (-not $ver) { $ver = "dev" }
+          $name = "YuikeTodo-$ver-portable"
+          Compress-Archive -Path out/* -DestinationPath "$name.zip"
+          New-Item -ItemType Directory -Force -Path data | Out-Null
+          Set-Content -Path data/todos.json -Value '{"version":1,"tasks":[],"trash":[]}' -Encoding utf8
+          $name2 = "YuikeTodo-$ver-empty"
+          Compress-Archive -Path out/*, data -DestinationPath "$name2.zip"
+          echo "ZIP1=$name.zip" >> $env:GITHUB_ENV
+          echo "ZIP2=$name2.zip" >> $env:GITHUB_ENV
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: YuikeTodo
+          path: |
+            ${{ env.ZIP1 }}
+            ${{ env.ZIP2 }}
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.ZIP1 }}
+            ${{ env.ZIP2 }}
+          generate_release_notes: true

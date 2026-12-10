@@ -353,7 +353,6 @@ namespace LqikeTodo
         }
         // ───────── 贴边吸附 / 自动收起（学挂件） ─────────
         System.Windows.Threading.DispatcherTimer _hideTimer;
-        static readonly double SnapDist = 24;
 
         bool SnapEnabled => SnapBox == null || SnapBox.IsChecked == true;
 
@@ -747,7 +746,7 @@ namespace LqikeTodo
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         static extern bool GetCursorPos(out POINT p);
 
-        static PixelPoint Cursor()
+        static PixelPoint CursorPos()
         {
             GetCursorPos(out var p);
             return new PixelPoint(p.X, p.Y);
@@ -766,7 +765,7 @@ namespace LqikeTodo
             var hwnd = Hwnd();
             if (hwnd == IntPtr.Zero) return;
             _dragging = true;
-            _grabCursor = Cursor();
+            _grabCursor = CursorPos();
             _grabBounds = Win.Bounds(hwnd);
             Dbg("drag-start " + _grabBounds.X + "," + _grabBounds.Y + " cursor " + _grabCursor.X + "," + _grabCursor.Y);
             try { CaptureMouse(); } catch { }
@@ -778,7 +777,7 @@ namespace LqikeTodo
             if (!_dragging) return;
             var hwnd = Hwnd();
             if (hwnd == IntPtr.Zero) return;
-            var cur = Cursor();
+            var cur = CursorPos();
             var dx = cur.X - _grabCursor.X;
             var dy = cur.Y - _grabCursor.Y;
             var screen = Screens.Current(hwnd);

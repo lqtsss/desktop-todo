@@ -69,13 +69,12 @@ jobs:
           "B=$b" >> $env:GITHUB_ENV
           Get-ChildItem *.zip | ForEach-Object { "{0}  {1:N1} MB" -f $_.Name, ($_.Length/1MB) }
 
-      - name: Upload artifacts
+      - name: Upload artifacts (small package only)
         uses: actions/upload-artifact@v4
         with:
-          name: LqikeTodo-${{ github.ref_name }}
-          path: |
-            ${{ env.A }}
-            ${{ env.B }}
+          name: lqiketodo-${{ github.ref_name }}-framework
+          path: ${{ env.B }}
+          retention-days: 7
 
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/')

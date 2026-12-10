@@ -71,6 +71,26 @@
 支持的 `op`：`add` / `done` / `update` / `del`（删除只进回收站）。
 执行结果写在 `data\inbox.result.json`，字段说明见 `data\inbox.schema.json`。
 
+## MCP 壳（给 AI Agent 用）
+
+`mcp/todo_inbox_mcp.py` 是一个**单文件、零依赖**（只用 Python 标准库）的 MCP server，
+把 MCP 调用翻译成「往 `data/inbox.json` 写一个数组」，**挂件本体零改动**。
+任何支持 MCP 的客户端（Claude Desktop / Cursor / 自建 Agent）都能直接挂上：
+
+```json
+{
+  "mcpServers": {
+    "todo-inbox": {
+      "command": "python",
+      "args": ["mcp/todo_inbox_mcp.py", "--data-dir", "<挂件的 data 目录>"]
+    }
+  }
+}
+```
+
+对外只暴露一个工具 `submit_ops`，参数与 `data/inbox.schema.json` 完全一致
+（add / done / update / del，`match` 按标题模糊匹配）。详见 [mcp/README.md](mcp/README.md)。
+
 ## 从源码构建
 
 ```powershell

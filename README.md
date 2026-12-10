@@ -88,4 +88,17 @@ dotnet publish -c Release -r win-x64 --self-contained true `
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。
+本项目采用 **GNU General Public License v3.0**（GPL-3.0）发布，见 [LICENSE](LICENSE)。
+
+这意味着：你可以自由使用、修改、分发，但**分发的衍生作品也必须以 GPL-3.0 开源**，
+不能闭源后再发布。
+
+`
+待办 · 日程 (YuikeTodo)
+Copyright (C) 2026 Yuike
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+`

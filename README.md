@@ -86,14 +86,22 @@ dotnet publish -c Release -r win-x64 --self-contained true `
 - 只支持 Windows（WPF 限制）
 - 界面无国际化，仅中文
 
-## 许可
+## 许可 / 授权说明
 
-本项目采用 **GNU General Public License v3.0**（GPL-3.0）发布，见 [LICENSE](LICENSE)。
+本项目采用 **GNU General Public License v3.0（GPL-3.0）** 发布，完整条款见 [LICENSE](LICENSE)。
 
-这意味着：你可以自由使用、修改、分发，但**分发的衍生作品也必须以 GPL-3.0 开源**，
-不能闭源后再发布。
+**一句话版：**
 
-`
+- ✅ 可以免费用、随便改、自己用、发给别人
+- ✅ 可以拿来赚钱（收费分发、技术支持都行）
+- ⚠️ 但**分发时必须一起开源**（衍生作品同样用 GPL-3.0，不能改成闭源）
+- ✅ **自己公司内部用、改完不对外发** → 不算分发，无需开源
+- ❌ 想**闭源商用**（不公开源码）→ 需要单独取得作者的商业授权
+
+**需要闭源商用 / 企业集成？**
+请联系作者获取商业授权（dual licensing）。已有版本一经 GPL 授权不可撤回，商业授权只对另行签订的版本生效。
+
+```
 待办 · 日程 (YuikeTodo)
 Copyright (C) 2026 Yuike
 
@@ -101,4 +109,12 @@ This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
-`
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+```
+
+**关于贡献**
+本项目保留商业授权通道。如提交代码（Pull Request），请在描述中确认同意作者在 GPL-3.0 之外另行授权你的贡献；否则合并后无法单独用于商业授权。

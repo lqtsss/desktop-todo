@@ -6,7 +6,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace YuikeTodo
+namespace LqikeTodo
 {
     /// <summary>
     /// 投递箱：AI 只需往 data\inbox.json 写一个数组，软件负责执行。

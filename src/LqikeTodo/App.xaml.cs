@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace YuikeTodo
+namespace LqikeTodo
 {
     public partial class App : Application
     {

@@ -7,12 +7,12 @@
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <AssemblyName>待办日程</AssemblyName>
-    <RootNamespace>YuikeTodo</RootNamespace>
+    <RootNamespace>LqikeTodo</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Version>1.0.0</Version>
     <AssemblyTitle>待办 · 日程</AssemblyTitle>
     <Product>待办日程</Product>
-    <Company>Yuike</Company>
+    <Company>lqtsss</Company>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
 

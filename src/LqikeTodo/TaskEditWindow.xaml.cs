@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace YuikeTodo
+namespace LqikeTodo
 {
     public partial class TaskEditWindow : Window
     {

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace YuikeTodo
+namespace LqikeTodo
 {
     // 位置一律用「显示器工作区里的比例」，不用绝对坐标 —— 换分辨率/多屏都不会跑飞。
     public sealed record SavedPosition(string Monitor, double X, double Y);

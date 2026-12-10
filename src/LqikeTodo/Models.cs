@@ -7,7 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace YuikeTodo
+namespace LqikeTodo
 {
     public class SubItem
     {
@@ -129,12 +129,12 @@ namespace YuikeTodo
 
         public static string DefaultPath()
         {
-            // 便携：exe 旁边 data\todos.json；没有就退到 %APPDATA%\YuikeTodo
+            // 便携：exe 旁边 data\todos.json；没有就退到 %APPDATA%\LqikeTodo
             var dir = Path.Combine(AppContext.BaseDirectory, "data");
             try { Directory.CreateDirectory(dir); return Path.Combine(dir, "todos.json"); }
             catch
             {
-                var alt = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YuikeTodo");
+                var alt = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LqikeTodo");
                 Directory.CreateDirectory(alt);
                 return Path.Combine(alt, "todos.json");
             }

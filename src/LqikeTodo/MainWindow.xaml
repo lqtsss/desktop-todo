@@ -1,4 +1,4 @@
-<Window x:Class="YuikeTodo.MainWindow"
+<Window x:Class="LqikeTodo.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="待办 · 日程" Height="700" Width="650"

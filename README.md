@@ -26,8 +26,8 @@
 
 ## 下载与使用
 
-1. 到 [Releases](../../releases) 下载 `YuikeTodo-v1.0.0.zip`（约 63 MB）
-2. 解压到任意目录（例如 `D:\YuikeTodo\`）
+1. 到 [Releases](../../releases) 下载 `LqikeTodo-v1.0.0.zip`（约 63 MB）
+2. 解压到任意目录（例如 `D:\LqikeTodo\`）
 3. 双击 **`待办日程.exe`** —— 就这样，没有安装步骤
 
 **不需要安装 .NET 运行时**（发布包是自包含单文件，运行时已打包进去），
@@ -74,9 +74,9 @@
 ## 从源码构建
 
 ```powershell
-dotnet build -c Release .\src\YuikeTodo\YuikeTodo.csproj
+dotnet build -c Release .\src\LqikeTodo\LqikeTodo.csproj
 dotnet publish -c Release -r win-x64 --self-contained false -o out `
-  .\src\YuikeTodo\YuikeTodo.csproj
+  .\src\LqikeTodo\LqikeTodo.csproj
 ```
 
 自包含单文件（不要求用户装 .NET，约 68 MB）：
@@ -85,7 +85,7 @@ dotnet publish -c Release -r win-x64 --self-contained false -o out `
 dotnet publish -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true -o out-selfcontained `
-  .\src\YuikeTodo\YuikeTodo.csproj
+  .\src\LqikeTodo\LqikeTodo.csproj
 ```
 
 ## 说明 / 限制

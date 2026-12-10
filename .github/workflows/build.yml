@@ -24,7 +24,7 @@ jobs:
       # ---------- 包 A：自包含单文件（给小白，双击即用） ----------
       - name: Publish self-contained (single file)
         run: >
-          dotnet publish src/YuikeTodo/YuikeTodo.csproj
+          dotnet publish src/LqikeTodo/LqikeTodo.csproj
           -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
@@ -35,7 +35,7 @@ jobs:
       # ---------- 包 B：依赖框架（体积小，需装 .NET 8） ----------
       - name: Publish framework-dependent
         run: >
-          dotnet publish src/YuikeTodo/YuikeTodo.csproj
+          dotnet publish src/LqikeTodo/LqikeTodo.csproj
           -c Release -r win-x64 --self-contained false
           -p:DebugType=None -p:DebugSymbols=false
           -o out-fd
@@ -53,7 +53,7 @@ jobs:
           Copy-Item README.md, LICENSE pkgA/ -Force
           New-Item -ItemType Directory -Force -Path pkgA/data | Out-Null
           Set-Content -Path pkgA/data/todos.json -Value '{"version":1,"tasks":[],"trash":[]}' -Encoding utf8
-          $a = "YuikeTodo-$ver-win-x64-免安装版（双击即用）.zip"
+          $a = "lqiketodo-$ver-win-x64-standalone.zip"
           Compress-Archive -Path pkgA/* -DestinationPath $a -CompressionLevel Optimal
 
           # B 包：程序本体（0.25MB 级）
@@ -62,7 +62,7 @@ jobs:
           Copy-Item README.md, LICENSE pkgB/ -Force
           New-Item -ItemType Directory -Force -Path pkgB/data | Out-Null
           Set-Content -Path pkgB/data/todos.json -Value '{"version":1,"tasks":[],"trash":[]}' -Encoding utf8
-          $b = "YuikeTodo-$ver-win-x64-精简版（需装.NET8）.zip"
+          $b = "lqiketodo-$ver-win-x64-framework.zip"
           Compress-Archive -Path pkgB/* -DestinationPath $b -CompressionLevel Optimal
 
           "A=$a" >> $env:GITHUB_ENV
@@ -72,7 +72,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: YuikeTodo-${{ github.ref_name }}
+          name: LqikeTodo-${{ github.ref_name }}
           path: |
             ${{ env.A }}
             ${{ env.B }}
@@ -90,8 +90,8 @@ jobs:
 
             | 文件 | 大小 | 说明 |
             |---|---|---|
-            | **免安装版（双击即用）** | ~63 MB | **推荐大多数人**。自带 .NET 运行时，解压后双击 `待办日程.exe` 就能用，不需要安装任何东西。 |
-            | **精简版（需装.NET8）** | ~0.25 MB | 体积小，但需要先安装 [.NET 8 桌面运行时](https://dotnet.microsoft.com/download/dotnet/8.0)。 |
+            | **standalone.zip**（免安装，双击即用） | ~63 MB | **推荐大多数人**。自带 .NET 运行时，解压后双击 `待办日程.exe` 就能用，不需要安装任何东西。 |
+            | **framework.zip**（精简版，需装 .NET 8） | ~0.25 MB | 体积小，但需要先安装 [.NET 8 桌面运行时](https://dotnet.microsoft.com/download/dotnet/8.0)。 |
 
             ## 使用
 

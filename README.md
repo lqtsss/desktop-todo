@@ -1,4 +1,4 @@
-# 待办 · 日程（Yuike Todo）
+# 待办 · 日程（桌面待办/日程挂件）
 
 一个 **0.25 MB** 的 Windows 桌面待办 / 日程小挂件 —— 纯本地、不联网、不要账号，数据就是一个 JSON 文件。
 
@@ -110,8 +110,8 @@ dotnet publish -c Release -r win-x64 --self-contained true `
 请联系作者获取商业授权（dual licensing）。已有版本一经 GPL 授权不可撤回，商业授权只对另行签订的版本生效。
 
 ```
-待办 · 日程 (YuikeTodo)
-Copyright (C) 2026 Yuike
+待办 · 日程 (Todo Widget)
+Copyright (C) 2026 lqtsssike
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

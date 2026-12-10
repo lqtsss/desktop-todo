@@ -111,6 +111,7 @@ namespace YuikeTodo
                 var dpi = VisualTreeHelper.GetDpi(this);
                 RestoreAnchor(anchor, (int)Math.Round(Width * dpi.DpiScaleX), (int)Math.Round(Height * dpi.DpiScaleY));
                 StartInboxWatch();
+                if (_wantCollapsed) CollapseToSidebar(null, null);
             };
         }
 
@@ -139,6 +140,16 @@ namespace YuikeTodo
                         TopmostBox.IsChecked = true;
                         Topmost = true;
                     }
+                    // 位置：只认「显示器名 + 比例」，不认绝对坐标，换屏/换缩放都不会跑出去
+                    if (doc.TryGetProperty("mon", out var mon))
+                    {
+                        _savedAnchor = new SavedPosition(
+                            mon.GetString() ?? "",
+                            doc.TryGetProperty("px", out var pxv) ? pxv.GetDouble() : 1,
+                            doc.TryGetProperty("py", out var pyv) ? pyv.GetDouble() : 0.45);
+                    }
+                    if (doc.TryGetProperty("collapsed", out var cv) && cv.GetBoolean())
+                        _wantCollapsed = true;
                 }
             }
             catch { }
@@ -150,8 +161,6 @@ namespace YuikeTodo
             {
                 var obj = new
                 {
-                    x = (int)Left,
-                    y = (int)Top,
                     opacity = (int)OpacitySlider.Value,
                     topmost = TopmostBox.IsChecked == true,
                     snap = SnapBox?.IsChecked == true,
@@ -506,6 +515,7 @@ namespace YuikeTodo
         // ───────── 渲染 ─────────
         double _todoOff, _eventOff;
         SavedPosition _anchor;
+        bool _wantCollapsed;
         SavedPosition _savedAnchor;
 
         void RefreshAll(bool resetScroll = false)

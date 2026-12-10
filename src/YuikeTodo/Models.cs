@@ -144,7 +144,12 @@ namespace YuikeTodo
         {
             Tasks.Clear();
             Trash.Clear();
-            if (!File.Exists(FilePath)) return;
+            if (!File.Exists(FilePath))
+            {
+                // 第一次运行就把 data\todos.json 建出来（空任务），别让用户找不到数据文件
+                try { Save(); } catch { }
+                return;
+            }
             try
             {
                 var root = JsonNode.Parse(File.ReadAllText(FilePath))?.AsObject();

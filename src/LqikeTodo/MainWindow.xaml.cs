@@ -111,6 +111,7 @@ namespace LqikeTodo
                 var dpi = VisualTreeHelper.GetDpi(this);
                 RestoreAnchor(anchor, (int)Math.Round(Width * dpi.DpiScaleX), (int)Math.Round(Height * dpi.DpiScaleY));
                 StartInboxWatch();
+                StartClock();
                 if (_wantCollapsed) CollapseToSidebar(null, null);
             };
         }
@@ -633,6 +634,31 @@ namespace LqikeTodo
         FileSystemWatcher _inboxWatch;
         readonly object _inboxLock = new();
         DateTime _inboxLastRun = DateTime.MinValue;
+
+
+        // ───────── 时钟：让「剩余时间 / 逾期红点」真的会流动 ─────────
+        System.Windows.Threading.DispatcherTimer _clock;
+        DateTime _lastTickDay = DateTime.Today;
+
+        void StartClock()
+        {
+            _clock = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(30)
+            };
+            _clock.Tick += (_, __) =>
+            {
+                if (IsVisible == false) return;
+                try
+                {
+                    RefreshAll(false);      // 内部会保留两个列表的滚动位置
+                    // 跨天时日历的「今天」高亮也要跟着走
+                    if (DateTime.Today != _lastTickDay) { _lastTickDay = DateTime.Today; RefreshAll(false); }
+                }
+                catch { }
+            };
+            _clock.Start();
+        }
 
         void StartInboxWatch()
         {

@@ -150,16 +150,42 @@ namespace LqikeTodo
                 try { Save(); } catch { }
                 return;
             }
+            string raw = null;
             try
             {
-                var root = JsonNode.Parse(File.ReadAllText(FilePath))?.AsObject();
-                if (root == null) return;
+                raw = File.ReadAllText(FilePath);
+                var root = JsonNode.Parse(raw)?.AsObject();
+                if (root == null) throw new Exception("根节点不是对象");
                 if (root["tasks"] is JsonArray ta)
                     foreach (var n in ta) if (FromNode(n) is TaskItem t) Tasks.Add(t);
                 if (root["trash"] is JsonArray tr)
                     foreach (var n in tr) if (FromNode(n) is TaskItem t) Trash.Add(t);
             }
-            catch { /* 坏文件就当作空 */ }
+            catch (Exception ex)
+            {
+                // 关键：坏文件绝不能就这样被下一次 Save 覆盖掉
+                // 先原样改名留存（.bad-时间戳），再重建空数据，并把错误写到日志
+                TryQuarantine(raw, ex);
+            }
+        }
+
+
+        /// <summary>坏文件隔离：改名成 todos.json.bad-yyyyMMdd-HHmmss 留存，避免被覆盖清零。</summary>
+        void TryQuarantine(string raw, Exception ex)
+        {
+            try
+            {
+                var dir = Path.GetDirectoryName(FilePath);
+                var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                var bad = Path.Combine(dir, Path.GetFileName(FilePath) + ".bad-" + stamp);
+                try { File.Copy(FilePath, bad, true); } catch { }
+                if (raw != null && raw.Length < 2000000)
+                    try { File.WriteAllText(Path.Combine(dir, "todos.corrupt-" + stamp + ".txt"), raw); } catch { }
+                File.AppendAllText(Path.Combine(dir, "app.log"),
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  [数据损坏] " + ex.Message +
+                    "  → 原文已留存在 " + Path.GetFileName(bad) + Environment.NewLine);
+            }
+            catch { }
         }
 
         static TaskItem FromNode(JsonNode n)

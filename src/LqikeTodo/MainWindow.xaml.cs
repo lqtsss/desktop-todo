@@ -111,6 +111,9 @@ namespace LqikeTodo
                 var dpi = VisualTreeHelper.GetDpi(this);
                 RestoreAnchor(anchor, (int)Math.Round(Width * dpi.DpiScaleX), (int)Math.Round(Height * dpi.DpiScaleY));
                 StartInboxWatch();
+                // 启动时把 inbox 里的存量请求执行掉（挂件没开时投递的也不会丢）
+                Dispatcher.BeginInvoke(new Action(ProcessInbox), System.Windows.Threading.DispatcherPriority.Background);
+                StartInboxPoll();
                 StartClock();
                 if (_wantCollapsed) CollapseToSidebar(null, null);
             };
@@ -676,9 +679,21 @@ namespace LqikeTodo
                 };
                 _inboxWatch.Changed += (_, __) => Dispatcher.BeginInvoke(new Action(ProcessInbox));
                 _inboxWatch.Created += (_, __) => Dispatcher.BeginInvoke(new Action(ProcessInbox));
+                _inboxWatch.Renamed += (_, __) => Dispatcher.BeginInvoke(new Action(ProcessInbox));
                 Dbg("inbox watch on " + inboxPath);
             }
             catch (Exception ex) { Dbg("inbox watch fail " + ex.Message); }
+        }
+
+
+        // 兜底：文件事件会漏（重命名/网络盘/编辑器保存方式各异），每 2 秒扫一次
+        System.Windows.Threading.DispatcherTimer _inboxPoll;
+
+        void StartInboxPoll()
+        {
+            _inboxPoll = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            _inboxPoll.Tick += (_, __) => ProcessInbox();
+            _inboxPoll.Start();
         }
 
         void ProcessInbox()

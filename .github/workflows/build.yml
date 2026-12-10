@@ -21,42 +21,85 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Restore
-        run: dotnet restore src/YuikeTodo/YuikeTodo.csproj
+      # ---------- 包 A：自包含单文件（给小白，双击即用） ----------
+      - name: Publish self-contained (single file)
+        run: >
+          dotnet publish src/YuikeTodo/YuikeTodo.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None -p:DebugSymbols=false
+          -o out-self
 
-      - name: Publish (framework-dependent)
+      # ---------- 包 B：依赖框架（体积小，需装 .NET 8） ----------
+      - name: Publish framework-dependent
         run: >
           dotnet publish src/YuikeTodo/YuikeTodo.csproj
           -c Release -r win-x64 --self-contained false
-          -p:DebugType=None -o out
+          -p:DebugType=None -p:DebugSymbols=false
+          -o out-fd
 
-      - name: Zip portable
+      # ---------- 打包 ----------
+      - name: Pack zips
         shell: pwsh
         run: |
           $ver = "${{ github.ref_name }}"
           if (-not $ver) { $ver = "dev" }
-          $name = "YuikeTodo-$ver-portable"
-          Compress-Archive -Path out/* -DestinationPath "$name.zip"
-          New-Item -ItemType Directory -Force -Path data | Out-Null
-          Set-Content -Path data/todos.json -Value '{"version":1,"tasks":[],"trash":[]}' -Encoding utf8
-          $name2 = "YuikeTodo-$ver-empty"
-          Compress-Archive -Path out/*, data -DestinationPath "$name2.zip"
-          echo "ZIP1=$name.zip" >> $env:GITHUB_ENV
-          echo "ZIP2=$name2.zip" >> $env:GITHUB_ENV
+
+          # A 包：exe + 说明 + 许可证 + 空数据目录
+          New-Item -ItemType Directory -Force -Path pkgA | Out-Null
+          Copy-Item out-self/* pkgA/ -Recurse
+          Copy-Item README.md, LICENSE pkgA/ -Force
+          New-Item -ItemType Directory -Force -Path pkgA/data | Out-Null
+          Set-Content -Path pkgA/data/todos.json -Value '{"version":1,"tasks":[],"trash":[]}' -Encoding utf8
+          $a = "YuikeTodo-$ver-win-x64-免安装版（双击即用）.zip"
+          Compress-Archive -Path pkgA/* -DestinationPath $a -CompressionLevel Optimal
+
+          # B 包：程序本体（0.25MB 级）
+          New-Item -ItemType Directory -Force -Path pkgB | Out-Null
+          Copy-Item out-fd/* pkgB/ -Recurse
+          Copy-Item README.md, LICENSE pkgB/ -Force
+          New-Item -ItemType Directory -Force -Path pkgB/data | Out-Null
+          Set-Content -Path pkgB/data/todos.json -Value '{"version":1,"tasks":[],"trash":[]}' -Encoding utf8
+          $b = "YuikeTodo-$ver-win-x64-精简版（需装.NET8）.zip"
+          Compress-Archive -Path pkgB/* -DestinationPath $b -CompressionLevel Optimal
+
+          "A=$a" >> $env:GITHUB_ENV
+          "B=$b" >> $env:GITHUB_ENV
+          Get-ChildItem *.zip | ForEach-Object { "{0}  {1:N1} MB" -f $_.Name, ($_.Length/1MB) }
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: YuikeTodo
+          name: YuikeTodo-${{ github.ref_name }}
           path: |
-            ${{ env.ZIP1 }}
-            ${{ env.ZIP2 }}
+            ${{ env.A }}
+            ${{ env.B }}
 
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            ${{ env.ZIP1 }}
-            ${{ env.ZIP2 }}
+            ${{ env.A }}
+            ${{ env.B }}
           generate_release_notes: true
+          body: |
+            ## 下载哪个？
+
+            | 文件 | 大小 | 说明 |
+            |---|---|---|
+            | **免安装版（双击即用）** | ~63 MB | **推荐大多数人**。自带 .NET 运行时，解压后双击 `待办日程.exe` 就能用，不需要安装任何东西。 |
+            | **精简版（需装.NET8）** | ~0.25 MB | 体积小，但需要先安装 [.NET 8 桌面运行时](https://dotnet.microsoft.com/download/dotnet/8.0)。 |
+
+            ## 使用
+
+            1. 下载上面的 zip，解压到任意目录
+            2. 双击 `待办日程.exe`
+            3. 数据会自动生成在同目录的 `data\` 文件夹里（绿色便携，删目录即卸载）
+
+            > 首次运行若提示「Windows 已保护你的电脑」（未购买代码签名证书），
+            > 点「更多信息」→「仍要运行」即可，只需一次。
+
+            详细说明见包内 `README.md`。

@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -111,6 +113,11 @@ namespace LqikeTodo
                 var dpi = VisualTreeHelper.GetDpi(this);
                 RestoreAnchor(anchor, (int)Math.Round(Width * dpi.DpiScaleX), (int)Math.Round(Height * dpi.DpiScaleY));
                 StartInboxWatch();
+                InitTray();
+                if (Environment.GetCommandLineArgs().Any(a => a == "--tray" || a == "-m"))
+                {
+                    Hide();   // 开机自启：直接待在托盘里，不弹窗打扰
+                }
                 // 启动时把 inbox 里的存量请求执行掉（挂件没开时投递的也不会丢）
                 Dispatcher.BeginInvoke(new Action(ProcessInbox), System.Windows.Threading.DispatcherPriority.Background);
                 StartInboxPoll();
@@ -152,6 +159,7 @@ namespace LqikeTodo
                             doc.TryGetProperty("px", out var pxv) ? pxv.GetDouble() : 1,
                             doc.TryGetProperty("py", out var pyv) ? pyv.GetDouble() : 0.45);
                     }
+                    if (doc.TryGetProperty("tray", out var tv)) _closeToTray = tv.GetBoolean();
                     if (doc.TryGetProperty("collapsed", out var cv) && cv.GetBoolean())
                         _wantCollapsed = true;
                 }
@@ -172,6 +180,7 @@ namespace LqikeTodo
                     bgImg = _bgImage,
                     bgDim = DimSlider?.Value ?? 45,
                     collapsed = _collapsed,
+                    tray = _closeToTray,
                     mon = (_collapsed ? _anchor : CurrentAnchor()).Monitor,
                     px = (_collapsed ? _anchor : CurrentAnchor()).X,
                     py = (_collapsed ? _anchor : CurrentAnchor()).Y,
@@ -362,7 +371,7 @@ namespace LqikeTodo
             return Math.Abs(Left - wa.Left) < 2 || Math.Abs(wa.Right - (Left + Width)) < 2;
         }
 
-        static void Dbg(string msg)
+        public static void Dbg(string msg)
         {
             try
             {
@@ -637,6 +646,113 @@ namespace LqikeTodo
         readonly object _inboxLock = new();
         DateTime _inboxLastRun = DateTime.MinValue;
 
+
+
+        // ───────── 开机自启（HKCU\...\Run，普通用户权限即可） ─────────
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        const string RunName = "LqikeTodo";
+        bool _reallyExit;          // 托盘「退出」时为 true，用于区分「关窗=收托盘」
+        bool _closeToTray = true;
+        TrayIcon _trayIcon;
+
+        static string ExePath() =>
+            Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName ?? "";
+
+        static bool AutoStartEnabled()
+        {
+            try
+            {
+                using var k = Registry.CurrentUser.OpenSubKey(RunKey);
+                return k?.GetValue(RunName) != null;
+            }
+            catch { return false; }
+        }
+
+        static void SetAutoStart(bool on)
+        {
+            try
+            {
+                using var k = Registry.CurrentUser.OpenSubKey(RunKey, true)
+                              ?? Registry.CurrentUser.CreateSubKey(RunKey);
+                if (k == null) return;
+                if (on)
+                    // 路径可能带空格，必须加引号；--tray 让它开机直接收进托盘
+                    k.SetValue(RunName, "\"" + ExePath() + "\" --tray");
+                else
+                    k.DeleteValue(RunName, false);
+            }
+            catch (Exception ex) { Dbg("autostart fail " + ex.Message); }
+        }
+
+        // ───────── 托盘 ─────────
+        void InitTray()
+        {
+            try
+            {
+                AutoStartBox.IsChecked = AutoStartEnabled();
+                CloseToTrayBox.IsChecked = _closeToTray;
+
+                // 每次启动都重写一次，防止用户挪了文件夹导致自启失效
+                if (AutoStartBox.IsChecked == true) SetAutoStart(true);
+
+                Closing += OnClosingToTray;
+
+                // 零依赖托盘
+                _trayIcon = new TrayIcon(this)
+                {
+                    OnToggle = () => Dispatcher.Invoke(HideToTrayOrShow),
+                    OnExit = () => Dispatcher.Invoke(() => OnTrayExit(null, null)),
+                    GetAutoStart = AutoStartEnabled,
+                    SetAutoStart = on => Dispatcher.Invoke(() =>
+                    {
+                        SetAutoStart(on);
+                        AutoStartBox.IsChecked = on;
+                    }),
+                };
+                Closed += (_, __) => _trayIcon?.Dispose();
+                Dbg("tray ready, autostart=" + AutoStartEnabled());
+            }
+            catch (Exception ex) { Dbg("tray init fail " + ex.Message); }
+        }
+
+        void OnClosingToTray(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_reallyExit || !_closeToTray) return;
+            e.Cancel = true;
+            SaveUi();
+            Hide();                 // 收到托盘，不退出
+        }
+
+        void HideToTrayOrShow()
+        {
+            if (IsVisible) { SaveUi(); Hide(); }
+            else { Show(); Activate(); }
+        }
+
+        void OnTrayDoubleClick(object sender, RoutedEventArgs e) => HideToTrayOrShow();
+
+        void OnTrayToggle(object sender, RoutedEventArgs e) => HideToTrayOrShow();
+
+        void OnTrayExit(object sender, RoutedEventArgs e)
+        {
+            _reallyExit = true;
+            try { SaveUi(); } catch { }
+            Application.Current.Shutdown();
+        }
+
+        void OnAutoStartChanged(object sender, RoutedEventArgs e)
+        {
+            if (AutoStartBox == null) return;
+            bool on = AutoStartBox.IsChecked == true;
+            SetAutoStart(on);
+            SaveUi();
+        }
+
+        void OnCloseToTrayChanged(object sender, RoutedEventArgs e)
+        {
+            _closeToTray = CloseToTrayBox?.IsChecked == true;
+            SaveUi();
+        }
 
         // ───────── 时钟：让「剩余时间 / 逾期红点」真的会流动 ─────────
         System.Windows.Threading.DispatcherTimer _clock;

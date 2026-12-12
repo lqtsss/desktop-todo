@@ -1,6 +1,6 @@
 # Todo · Schedule (lqiketodo)
 
-**A sticky note pinned to your desktop.** 0.25 MB, double-click and it runs — no cloud, no login, no account.
+**A sticky note pinned to your desktop.** 0.29 MB, double-click and it runs — no cloud, no login, no account.
 Calendar + to-dos + schedule in one small window. Any third-party AI can write tasks into it.
 
 > Windows 10/11 · C# / WPF / .NET 8 · zero third-party dependencies · GPL-3.0

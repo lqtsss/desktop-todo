@@ -94,7 +94,8 @@ namespace LqikeTodo
                 }
                 catch
                 {
-                    System.Threading.Thread.Sleep(100);
+                    // 不 Sleep：这里跑在 UI 线程上，睡 100ms×3 会让挂件卡顿
+                    // 写坏的文件由调用方按「坏文件隔离」处理
                 }
             }
             return null;
@@ -148,8 +149,8 @@ namespace LqikeTodo
 
                         case "done":
                         {
-                            var t = Find(store, op);
-                            if (t == null) throw new Exception("没匹配到任务");
+                            var t = FindOrError(store, op, out var errD);
+                            if (t == null) throw new Exception(errD ?? "没匹配到任务");
                             bool want = !(op["done"] is JsonValue dv && dv.TryGetValue<bool>(out var b) && !b);
                             t.Done = want;
                             if (want) foreach (var s in t.Subs) s.Done = true;
@@ -161,8 +162,8 @@ namespace LqikeTodo
 
                         case "update":
                         {
-                            var t = Find(store, op);
-                            if (t == null) throw new Exception("没匹配到任务");
+                            var t = FindOrError(store, op, out var errU);
+                            if (t == null) throw new Exception(errU ?? "没匹配到任务");
                             if (op["title"] is JsonValue tv) t.Title = tv.ToString();
                             if (op["note"] is JsonValue nv) t.Note = nv.ToString();
                             if (op["due"] is JsonValue du) t.Due = Normalize(du.ToString());
@@ -187,8 +188,8 @@ namespace LqikeTodo
 
                         case "del":
                         {
-                            var t = Find(store, op);
-                            if (t == null) throw new Exception("没匹配到任务");
+                            var t = FindOrError(store, op, out var errDl);
+                            if (t == null) throw new Exception(errDl ?? "没匹配到任务");
                             store.Delete(t.Id);
                             results.Add(new JsonObject { ["op"] = "del", ["ok"] = true, ["id"] = t.Id, ["title"] = t.Title });
                             ok++;
@@ -217,17 +218,39 @@ namespace LqikeTodo
 
         static TaskItem Find(TodoStore store, JsonObject op)
         {
+            var t = FindOrError(store, op, out _);
+            return t;
+        }
+
+        /// <summary>找到唯一一条任务；多条命中时报错，绝不瞎猜。</summary>
+        static TaskItem FindOrError(TodoStore store, JsonObject op, out string error)
+        {
+            error = null;
             var id = (string)op["id"];
             if (!string.IsNullOrEmpty(id))
             {
                 var byId = store.Find(id);
                 if (byId != null) return byId;
+                error = "没找到 id=" + id;
+                return null;
             }
+
             var match = ((string)op["match"] ?? (string)op["title"] ?? "").Trim();
-            if (match.Length == 0) return null;
+            if (match.Length == 0) { error = "缺少 id 或 match"; return null; }
+
             var all = store.Tasks.ToList();
-            return all.FirstOrDefault(t => t.Title == match)
-                ?? all.FirstOrDefault(t => t.Title.Contains(match, StringComparison.OrdinalIgnoreCase));
+            var exact = all.Where(t => t.Title == match).ToList();
+            var hits = exact.Count > 0
+                ? exact
+                : all.Where(t => t.Title.Contains(match, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (hits.Count == 1) return hits[0];
+            if (hits.Count == 0) { error = "没找到「" + match + "」"; return null; }
+
+            // 命中多条：把候选列出来，让人/模型自己决定
+            var names = string.Join(" / ", hits.Take(5).Select(t => t.Title + "(" + t.Id + ")"));
+            error = "「" + match + "」匹配到 " + hits.Count + " 条：" + names + "，请改用 id 指定";
+            return null;
         }
 
         static string Normalize(string s)

@@ -823,10 +823,40 @@ namespace LqikeTodo
                 var resultPath = System.IO.Path.Combine(dir, "inbox.result.json");
                 var logPath = System.IO.Path.Combine(dir, "api.log");
 
+                // ── 先认领：把 inbox.json 原子改名成 inbox.claim，再执行 ──
+                // 这样执行期间的任何新写入都落在新建的空 inbox.json 上，不会被 `[]` 擦掉
+                var claimPath = System.IO.Path.Combine(dir, "inbox.claim");
+                try
+                {
+                    if (File.Exists(claimPath)) File.Delete(claimPath);
+                    if (!File.Exists(inboxPath)) return;
+                    // 空队列直接跳过，不用认领
+                    var peek = File.ReadAllText(inboxPath).Trim();
+                    if (peek.Length == 0 || peek == "[]") return;
+                    File.Move(inboxPath, claimPath);
+                }
+                catch (Exception ex) { Dbg("inbox claim fail " + ex.Message); return; }
+
+                // 立刻补一个空投递箱，AI 马上就能继续写
+                try { File.WriteAllText(inboxPath, "[]"); } catch { }
+
                 JsonArray ops;
-                try { ops = Inbox.TryRead(inboxPath); }
-                catch (Exception ex) { Dbg("inbox read fail " + ex.Message); return; }
-                if (ops == null) return;
+                try { ops = Inbox.TryRead(claimPath); }
+                catch (Exception ex) { Dbg("inbox read fail " + ex.Message); ops = null; }
+
+                if (ops == null)
+                {
+                    // 解析不出来：保留证据，别把内容吞掉
+                    try
+                    {
+                        var bad = System.IO.Path.Combine(dir,
+                            "inbox.bad-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json");
+                        File.Move(claimPath, bad);
+                        Dbg("inbox bad -> " + System.IO.Path.GetFileName(bad));
+                    }
+                    catch { }
+                    return;
+                }
 
                 JsonObject result;
                 try { result = Inbox.Apply(_store, ops); }
@@ -838,7 +868,7 @@ namespace LqikeTodo
                 try
                 {
                     Inbox.WriteJson(resultPath, result);
-                    File.WriteAllText(inboxPath, "[]");
+                    try { File.Delete(claimPath); } catch { }
                     File.AppendAllText(logPath,
                         DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  in=" + ops.ToJsonString() +
                         "  out=" + result.ToJsonString() + Environment.NewLine);

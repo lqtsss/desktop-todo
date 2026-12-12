@@ -868,6 +868,24 @@ namespace LqikeTodo
             return new PixelPoint(p.X, p.Y);
         }
 
+        void OpenFiles(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.DataContext is TaskItem t && t.Files.Count > 0)
+            {
+                foreach (var f in t.Files)
+                {
+                    try
+                    {
+                        if (!System.IO.File.Exists(f.Path)) { MessageBox.Show("文件不存在：" + f.Path, "待办 · 日程"); continue; }
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(f.Path) { UseShellExecute = true });
+                        break;   // 打开第一个就够，避免一次弹一堆
+                    }
+                    catch (Exception ex) { MessageBox.Show("打不开：" + ex.Message, "待办 · 日程"); }
+                }
+                e.Handled = true;
+            }
+        }
+
         void OnDragArea(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState != MouseButtonState.Pressed) return;

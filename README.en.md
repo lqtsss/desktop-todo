@@ -44,6 +44,10 @@ Get it from [Releases](../../releases).
 
 ## Let AI write your tasks
 
+> **For agents: prefer MCP.** If your client supports MCP and the `todo-inbox` server is
+> attached, call the `submit_ops` tool — it validates arguments and returns a structured receipt.
+> Otherwise fall back to the inbox file below; the effect is identical.
+
 **Option 1 — the inbox file (no dependencies at all)**
 
 Write an array into `data\inbox.json`; the app executes it and clears the file:

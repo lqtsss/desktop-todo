@@ -59,7 +59,9 @@
                         <Border Style="{StaticResource Chip}" Visibility="{Binding HasSubs, Converter={StaticResource V}}">
                             <TextBlock Text="{Binding SubsCountText}" FontSize="9" Foreground="{StaticResource Muted}"/>
                         </Border>
-                        <Border Style="{StaticResource Chip}" Visibility="{Binding HasFiles, Converter={StaticResource V}}">
+                        <Border Style="{StaticResource Chip}" Visibility="{Binding HasFiles, Converter={StaticResource V}}"
+                                Cursor="Hand" MouseLeftButtonUp="OpenFiles" Background="#1E2A3C"
+                                ToolTip="点击打开关联文件">
                             <StackPanel Orientation="Horizontal" ToolTip="附件">
                                 <TextBlock Text="&#xE723;" FontFamily="Segoe MDL2 Assets" FontSize="9"
                                            Foreground="#9ED8FF" VerticalAlignment="Center"/>

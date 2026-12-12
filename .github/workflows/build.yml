@@ -50,7 +50,7 @@ jobs:
           # A 包：exe + 说明 + 许可证 + 空数据目录
           New-Item -ItemType Directory -Force -Path pkgA | Out-Null
           Copy-Item out-self/* pkgA/ -Recurse
-          Copy-Item README.md, LICENSE pkgA/ -Force
+          Copy-Item README.md, LICENSE, docs/AI接口说明.md pkgA/ -Force
           New-Item -ItemType Directory -Force -Path pkgA/data | Out-Null
           Set-Content -Path pkgA/data/todos.json -Value '{"version":1,"tasks":[],"trash":[]}' -Encoding utf8
           $a = "lqiketodo-$ver-win-x64-standalone.zip"
@@ -59,7 +59,7 @@ jobs:
           # B 包：程序本体（0.25MB 级）
           New-Item -ItemType Directory -Force -Path pkgB | Out-Null
           Copy-Item out-fd/* pkgB/ -Recurse
-          Copy-Item README.md, LICENSE pkgB/ -Force
+          Copy-Item README.md, LICENSE, docs/AI接口说明.md pkgB/ -Force
           New-Item -ItemType Directory -Force -Path pkgB/data | Out-Null
           Set-Content -Path pkgB/data/todos.json -Value '{"version":1,"tasks":[],"trash":[]}' -Encoding utf8
           $b = "lqiketodo-$ver-win-x64-framework.zip"

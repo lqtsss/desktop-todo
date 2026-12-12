@@ -1,7 +1,7 @@
 # Todo · Schedule (lqiketodo)
 
 **A sticky note pinned to your desktop.** 0.25 MB, double-click and it runs — no cloud, no login, no account.
-Calendar + to-dos + schedule in one small window, and any AI can write tasks straight into it.
+Calendar + to-dos + schedule in one small window. Any third-party AI can write tasks into it.
 
 > Windows 10/11 · C# / WPF / .NET 8 · zero third-party dependencies · GPL-3.0
 > [中文](README.md)
@@ -26,7 +26,7 @@ Calendar + to-dos + schedule in one small window, and any AI can write tasks str
 | **Due dates** | Shows "3 days 18 hours left", turns red once overdue |
 | **Attach files** | Tasks and events can link local files (📎) — click to open |
 | **Custom background** | 8 presets + any HEX color + local image + dim slider |
-| **Works with any AI** | Write a JSON array into `data\inbox.json` and the task appears; MCP server included |
+| **Works with any third-party AI** | Standard file interface plus an MCP server: any agent or script can add tasks, no port or API key needed |
 | **Three-color calendar** | Blue = to-do, purple = event, red = overdue |
 | **Recycle bin** | Deletes are recoverable; empty it when you mean it |
 | **Portable** | All data lives in `data\`; copy the folder to back up, delete it to uninstall |
